@@ -73,3 +73,63 @@ def build_mlp(
     )
 
     return model
+
+# Build a convolutional neural network (CNN) for sign language classification
+def build_cnn(learning_rate=1e-3, augment=True):
+
+    inputs = layers.Input(shape=(28, 28, 1))
+
+    x = inputs
+
+    # Data augmentation
+    if augment:
+        x = layers.RandomRotation(0.05)(x)
+        x = layers.RandomTranslation(
+            height_factor=0.1,
+            width_factor=0.1
+        )(x)
+        x = layers.RandomZoom(0.1)(x)
+
+    # First convolution block
+    x = layers.Conv2D(
+        32,
+        kernel_size=(3, 3),
+        activation="relu",
+        padding="same"
+    )(x)
+
+    x = layers.MaxPooling2D(pool_size=(2, 2))(x)
+
+    # Second convolution block
+    x = layers.Conv2D(
+        64,
+        kernel_size=(3, 3),
+        activation="relu",
+        padding="same"
+    )(x)
+
+    x = layers.MaxPooling2D(pool_size=(2, 2))(x)
+
+    # Classification layers
+    x = layers.Flatten()(x)
+
+    x = layers.Dense(128, activation="relu")(x)
+
+    x = layers.Dropout(0.3)(x)
+
+    outputs = layers.Dense(
+        24,
+        activation="softmax"
+    )(x)
+
+    model = Model(inputs, outputs, name="CNN")
+
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(
+            learning_rate=learning_rate
+        ),
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"]
+    )
+
+    return model
