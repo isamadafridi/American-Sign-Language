@@ -113,3 +113,17 @@ def to_images(x):
 
     return x.reshape(-1, 28, 28, 1)
 
+
+def make_train_val_split(X, y, val_size=0.2, seed=42):
+    from sklearn.model_selection import train_test_split
+
+    X_train, X_val, y_train, y_val = train_test_split(
+        X,
+        y,
+        test_size=val_size,
+        random_state=seed,
+        stratify=y
+    )
+
+    return X_train, X_val, y_train, y_val
+
